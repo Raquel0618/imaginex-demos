@@ -18,27 +18,27 @@
   </div>
 
   <script>
-    const DEMOS_INICIALES = [
+    const DEMOS = [
       {
-        id: '6ff677f1-9df7-4ac1-8a5e-c35cc69728c9',
+        archivo: 'demo-6ff677f1-9df7-4ac1-8a5e-c35cc69728c9.html',
         nombre_negocio: 'Fastighetsbyrån',
         sector: 'Inmobiliaria y Construcción',
         ciudad: 'Marbella'
       },
       {
-        id: '815f7dd7-4a7e-4e42-9078-86563979ccb2',
+        archivo: 'demo-815f7dd7-4a7e-4e42-9078-86563979ccb2.html',
         nombre_negocio: 'Sanchez-Stewart Abogados',
         sector: 'Despacho Jurídico',
         ciudad: 'Marbella'
       },
       {
-        id: 'a0e1f496-3913-4786-893e-c320313597c5',
+        archivo: 'demo-a0e1f496-3913-4786-893e-c320313597c5.html',
         nombre_negocio: 'Centro de Salud de San Pedro de Alcántara',
         sector: 'Clínica y Salud',
         ciudad: 'Marbella'
       },
       {
-        id: 'cac361d1-4131-49a8-a11e-240f64f1b140',
+        archivo: 'demo-cac361d1-4131-49a8-a11e-240f64f1b140.html',
         nombre_negocio: 'Centro Médico Internacional',
         sector: 'Clínica y Salud',
         ciudad: 'Marbella'
@@ -46,14 +46,14 @@
     ];
 
     const grid = document.getElementById('grid');
-    grid.innerHTML = DEMOS_INICIALES.map(d => `
+    grid.innerHTML = DEMOS.map(d => `
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between hover:border-cyan-500/50 transition">
         <div>
           <span class="text-xs bg-cyan-500/10 text-cyan-300 px-2.5 py-1 rounded-full">${d.sector}</span>
           <h2 class="text-xl font-bold mt-3">${d.nombre_negocio}</h2>
           <p class="text-sm text-slate-400 mt-1">${d.ciudad}</p>
         </div>
-        <a href="/demo-${d.id}" target="_blank.htm"
+        <a href="./${d.archivo}" target="_blank"
            class="mt-6 block text-center bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold py-2.5 px-4 rounded-xl transition">
           Abrir Demo en Vivo →
         </a>
