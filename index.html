@@ -5,60 +5,78 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ImagineX Studio | Catálogo de Demos</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="bg-slate-950 text-white min-h-screen p-8">
   <div class="max-w-5xl mx-auto">
-    <header class="mb-10 border-b border-slate-800 pb-6">
-      <span class="text-xs uppercase tracking-widest text-cyan-400 font-semibold">ImagineX Studio</span>
-      <h1 class="text-3xl font-bold mt-1">Propuestas Web Personalizadas</h1>
-      <p class="text-slate-400 mt-2">Haz clic en cualquier negocio para abrir su demostración interactiva en vivo.</p>
+    <header class="mb-10 border-b border-slate-800 pb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <span class="text-xs uppercase tracking-widest text-cyan-400 font-semibold">ImagineX Studio</span>
+        <h1 class="text-3xl font-bold mt-1">Propuestas Web Personalizadas</h1>
+        <p class="text-slate-400 mt-2">Haz clic en cualquier negocio para abrir su demostración interactiva en vivo.</p>
+      </div>
     </header>
-    <div id="grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <p class="text-slate-400">Cargando demos...</p>
-    </div>
+
+    <div id="grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
   </div>
 
   <script>
-    const supabaseClient = supabase.createClient(
-      'https://escvnwefhpciujxpgsaw.supabase.co',
-      'sb_publishable_wbstJ0ZUC3A1Zd01ZEwW_wkVKnvu9'
-    );
+    const DEMOS_INICIALES = [
+      {
+        id: '6ff677f1-9df7-4ac1-8a5e-c35cc69728c9',
+        nombre_negocio: 'Fastighetsbyrån',
+        sector: 'Inmobiliaria y Construcción',
+        ciudad: 'Marbella'
+      },
+      {
+        id: '815f7dd7-4a7e-4e42-9078-86563979ccb2',
+        nombre_negocio: 'Sanchez-Stewart Abogados',
+        sector: 'Despacho Jurídico',
+        ciudad: 'Marbella'
+      },
+      {
+        id: 'a0e1f496-3913-4786-893e-c320313597c5',
+        nombre_negocio: 'Centro de Salud de San Pedro de Alcántara',
+        sector: 'Clínica y Salud',
+        ciudad: 'Marbella'
+      },
+      {
+        id: 'cac361d1-4131-49a8-a11e-240f64f1b140',
+        nombre_negocio: 'Centro Médico Internacional',
+        sector: 'Clínica y Salud',
+        ciudad: 'Marbella'
+      }
+    ];
 
-    async function cargarDemos() {
+    async function renderizarCatalogo() {
       const grid = document.getElementById('grid');
-      const { data: demos, error } = await supabaseClient
-        .from('prospectos')
-        .select('id, nombre_negocio, sector, ciudad, url_demo')
-        .eq('estado_demo', 'Lista')
-        .order('created_at', { ascending: false });
+      let lista = [...DEMOS_INICIALES];
 
-      if (error) {
-        console.error(error);
-        grid.innerHTML = `<p class="text-red-400">Error de conexión: ${error.message}</p>`;
-        return;
-      }
+      try {
+        const res = await fetch('/demos.json?v=' + Date.now());
+        if (res.ok) {
+          const extra = await res.json();
+          if (Array.isArray(extra)) {
+            const ids = new Set(lista.map(x => x.id));
+            extra.forEach(item => { if (!ids.has(item.id)) lista.unshift(item); });
+          }
+        }
+      } catch (_) {}
 
-      if (!demos || !demos.length) {
-        grid.innerHTML = '<p class="text-slate-400">Aún no hay demos publicadas.</p>';
-        return;
-      }
-
-      grid.innerHTML = demos.map(d => `
+      grid.innerHTML = lista.map(d => `
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between hover:border-cyan-500/50 transition">
           <div>
             <span class="text-xs bg-cyan-500/10 text-cyan-300 px-2.5 py-1 rounded-full">${d.sector || 'Negocio Local'}</span>
             <h2 class="text-xl font-bold mt-3">${d.nombre_negocio}</h2>
             <p class="text-sm text-slate-400 mt-1">${d.ciudad}</p>
           </div>
-          <a href="${d.url_demo || `/demo-${d.id}.html`}" target="_blank"
+          <a href="/demo-${d.id}.html" target="_blank"
              class="mt-6 block text-center bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold py-2.5 px-4 rounded-xl transition">
             Abrir Demo en Vivo →
           </a>
         </div>
       `).join('');
     }
-    cargarDemos();
+    renderizarCatalogo();
   </script>
 </body>
 </html>
