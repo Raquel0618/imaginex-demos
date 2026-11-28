@@ -8,12 +8,10 @@
 </head>
 <body class="bg-slate-950 text-white min-h-screen p-8">
   <div class="max-w-5xl mx-auto">
-    <header class="mb-10 border-b border-slate-800 pb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-      <div>
-        <span class="text-xs uppercase tracking-widest text-cyan-400 font-semibold">ImagineX Studio</span>
-        <h1 class="text-3xl font-bold mt-1">Propuestas Web Personalizadas</h1>
-        <p class="text-slate-400 mt-2">Haz clic en cualquier negocio para abrir su demostración interactiva en vivo.</p>
-      </div>
+    <header class="mb-10 border-b border-slate-800 pb-6">
+      <span class="text-xs uppercase tracking-widest text-cyan-400 font-semibold">ImagineX Studio</span>
+      <h1 class="text-3xl font-bold mt-1">Propuestas Web Personalizadas</h1>
+      <p class="text-slate-400 mt-2">Haz clic en cualquier negocio para abrir su demostración interactiva en vivo.</p>
     </header>
 
     <div id="grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
@@ -47,36 +45,20 @@
       }
     ];
 
-    async function renderizarCatalogo() {
-      const grid = document.getElementById('grid');
-      let lista = [...DEMOS_INICIALES];
-
-      try {
-        const res = await fetch('/demos.json?v=' + Date.now());
-        if (res.ok) {
-          const extra = await res.json();
-          if (Array.isArray(extra)) {
-            const ids = new Set(lista.map(x => x.id));
-            extra.forEach(item => { if (!ids.has(item.id)) lista.unshift(item); });
-          }
-        }
-      } catch (_) {}
-
-      grid.innerHTML = lista.map(d => `
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between hover:border-cyan-500/50 transition">
-          <div>
-            <span class="text-xs bg-cyan-500/10 text-cyan-300 px-2.5 py-1 rounded-full">${d.sector || 'Negocio Local'}</span>
-            <h2 class="text-xl font-bold mt-3">${d.nombre_negocio}</h2>
-            <p class="text-sm text-slate-400 mt-1">${d.ciudad}</p>
-          </div>
-          <a href="/demo-${d.id}.html" target="_blank"
-             class="mt-6 block text-center bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold py-2.5 px-4 rounded-xl transition">
-            Abrir Demo en Vivo →
-          </a>
+    const grid = document.getElementById('grid');
+    grid.innerHTML = DEMOS_INICIALES.map(d => `
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between hover:border-cyan-500/50 transition">
+        <div>
+          <span class="text-xs bg-cyan-500/10 text-cyan-300 px-2.5 py-1 rounded-full">${d.sector}</span>
+          <h2 class="text-xl font-bold mt-3">${d.nombre_negocio}</h2>
+          <p class="text-sm text-slate-400 mt-1">${d.ciudad}</p>
         </div>
-      `).join('');
-    }
-    renderizarCatalogo();
+        <a href="/demo-${d.id}" target="_blank"
+           class="mt-6 block text-center bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold py-2.5 px-4 rounded-xl transition">
+          Abrir Demo en Vivo →
+        </a>
+      </div>
+    `).join('');
   </script>
 </body>
 </html>
